@@ -1,0 +1,258 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>readysetgo: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/ilmaruk/readysetgo/set.go (100.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package readysetgo
+
+type Set[T comparable] map[T]struct{}
+
+// Functions implemented by Python set:
+// pop()                 Removes an element from the set
+// symmetric_difference()        ^        Returns a set with the symmetric differences of two sets
+// symmetric_difference_update()        ^=        Inserts the symmetric differences from this set and another
+
+func New[T comparable](i ...T) Set[T] <span class="cov8" title="1">{
+        s := Set[T]{}
+        s.Add(i...)
+        return s
+}</span>
+
+// Add adds one or more items to the set
+func (s Set[T]) Add(i ...T) <span class="cov8" title="1">{
+        for _, v := range i </span><span class="cov8" title="1">{
+                s[v] = struct{}{}
+        }</span>
+}
+
+// Clear removes all the items from the set
+func (s Set[T]) Clear() <span class="cov8" title="1">{
+        for k := range s </span><span class="cov8" title="1">{
+                delete(s, k)
+        }</span>
+}
+
+// Copy returns a copy of the set
+func (s Set[T]) Copy() Set[T] <span class="cov8" title="1">{
+        c := New[T]()
+        for k := range s </span><span class="cov8" title="1">{
+                c.Add(k)
+        }</span>
+        <span class="cov8" title="1">return c</span>
+}
+
+// Has tells if the set contains the specified item
+func (s Set[T]) Has(i T) bool <span class="cov8" title="1">{
+        _, ok := s[i]
+        return ok
+}</span>
+
+// Items returns all the items in the set
+func (s Set[T]) Items() []T <span class="cov8" title="1">{
+        items := make([]T, 0, len(s))
+        for k := range s </span><span class="cov8" title="1">{
+                items = append(items, k)
+        }</span>
+        <span class="cov8" title="1">return items</span>
+}
+
+// Update updates the set with the union of this set and others
+func (s Set[T]) Update(others ...Set[T]) <span class="cov8" title="1">{
+        for _, o := range others </span><span class="cov8" title="1">{
+                for k := range o </span><span class="cov8" title="1">{
+                        s.Add(k)
+                }</span>
+        }
+}
+
+// IsSubset returns whether another set contains this set or not
+func (s Set[T]) IsSubset(o Set[T]) bool <span class="cov8" title="1">{
+        for k := range s </span><span class="cov8" title="1">{
+                if !o.Has(k) </span><span class="cov8" title="1">{
+                        return false
+                }</span>
+        }
+        <span class="cov8" title="1">return true</span>
+}
+
+// IsDisjoint returns whether two sets have a intersection or not
+func (s Set[T]) IsDisjoint(o Set[T]) bool <span class="cov8" title="1">{
+        i := Intersection(s, o)
+        return len(i) == 0
+}</span>
+
+// IsSuperset returns whether this set contains another set or not
+func (s Set[T]) IsSuperset(o Set[T]) bool <span class="cov8" title="1">{
+        return o.IsSubset(s)
+}</span>
+
+// Remove removes the specified item from the set and returns true if it was found or false otherwise
+func (s Set[T]) Remove(i T) bool <span class="cov8" title="1">{
+        if _, ok := s[i]; ok </span><span class="cov8" title="1">{
+                delete(s, i)
+                return true
+        }</span>
+        <span class="cov8" title="1">return false</span>
+}
+
+// DifferenceUpdate removes the items in this set that are also included in other, specified set(s)
+func (s Set[T]) DifferenceUpdate(o ...Set[T]) <span class="cov8" title="1">{
+        for i := range Union(o...) </span><span class="cov8" title="1">{
+                s.Remove(i)
+        }</span>
+}
+
+// IntersectionUpdate removes the items in this set that are not present in other, specified set(s)
+func (s Set[T]) IntersectionUpdate(o ...Set[T]) <span class="cov8" title="1">{
+        u := Union(o...)
+        for i := range s </span><span class="cov8" title="1">{
+                if !u.Has(i) </span><span class="cov8" title="1">{
+                        s.Remove(i)
+                }</span>
+        }
+}
+
+// Union returns a set containing the union of sets
+func Union[T comparable](s ...Set[T]) Set[T] <span class="cov8" title="1">{
+        o := New[T]()
+        for _, set := range s </span><span class="cov8" title="1">{
+                for k := range set </span><span class="cov8" title="1">{
+                        o.Add(k)
+                }</span>
+        }
+        <span class="cov8" title="1">return o</span>
+}
+
+// Difference returns a set containing the difference between a set and one or more other sets
+func Difference[T comparable](s ...Set[T]) Set[T] <span class="cov8" title="1">{
+        d := New[T]()
+        for i := range s[0] </span><span class="cov8" title="1">{
+                found := false
+                for _, o := range s[1:] </span><span class="cov8" title="1">{
+                        if o.Has(i) </span><span class="cov8" title="1">{
+                                found = true
+                                break</span>
+                        }
+                }
+                <span class="cov8" title="1">if !found </span><span class="cov8" title="1">{
+                        d.Add(i)
+                }</span>
+        }
+        <span class="cov8" title="1">return d</span>
+}
+
+// Intersection returns a set, that is the intersection of two or more other sets
+func Intersection[T comparable](s ...Set[T]) Set[T] <span class="cov8" title="1">{
+        o := New[T]()
+        for i := range s[0] </span><span class="cov8" title="1">{
+                found := true
+                for _, set := range s[1:] </span><span class="cov8" title="1">{
+                        if !set.Has(i) </span><span class="cov8" title="1">{
+                                found = false
+                                break</span>
+                        }
+                }
+                <span class="cov8" title="1">if found </span><span class="cov8" title="1">{
+                        o.Add(i)
+                }</span>
+        }
+        <span class="cov8" title="1">return o</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
